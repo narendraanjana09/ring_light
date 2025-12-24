@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ring Light with Camera</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #000;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+
+    /* CENTER STAGE */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CAMERA CIRCLE */
+    .camera-wrapper {
+      position: absolute;
+      border-radius: 50%;
+      overflow: hidden;
+      background: black;
+      z-index: 1;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* mirror like real camera */
+    }
+
+    /* RING LIGHT */
+    .ring-light {
+      position: absolute;
+      border-radius: 50%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* CONTROLS BUTTON */
+    .open-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      padding: 10px 16px;
+      background: #1e1e1e;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* SIDE PANEL */
+    .dialog {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 340px;
+      height: 100%;
+      background: #111;
+      padding: 20px;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 20;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.8);
+    }
+
+    .dialog.open {
+      transform: translateX(0);
+    }
+
+    .control {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    input[type="range"],
+    input[type="color"] {
+      width: 100%;
+    }
+
+    .close-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #222;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<button class="open-btn" id="openBtn">Controls</button>
+
+<div class="stage">
+  <!-- CAMERA -->
+  <div id="camera" class="camera-wrapper">
+    <video id="video" autoplay muted playsinline></video>
+  </div>
+
+  <!-- RING -->
+  <div id="ring" class="ring-light"></div>
+</div>
+
+<div id="dialog" class="dialog">
+  <h2>Ring Light Controls</h2>
+
+  <div class="control">
+    <label>Size <span id="sizeVal">650</span>px</label>
+    <input type="range" min="400" max="900" value="650" id="size">
+  </div>
+
+  <div class="control">
+    <label>Ring Width <span id="widthVal">80</span>px</label>
+    <input type="range" min="30" max="150" value="80" id="width">
+  </div>
+
+  <div class="control">
+    <label>Brightness <span id="brightVal">90</span>%</label>
+    <input type="range" min="10" max="100" value="90" id="brightness">
+  </div>
+
+  <div class="control">
+    <label>Color</label>
+    <input type="color" id="color" value="#ffffff">
+  </div>
+
+  <button class="close-btn" id="closeBtn">Close</button>
+</div>
+
+<script>
+  const ring = document.getElementById("ring");
+  const camera = document.getElementById("camera");
+
+  const size = document.getElementById("size");
+  const width = document.getElementById("width");
+  const brightness = document.getElementById("brightness");
+  const color = document.getElementById("color");
+
+  const sizeVal = document.getElementById("sizeVal");
+  const widthVal = document.getElementById("widthVal");
+  const brightVal = document.getElementById("brightVal");
+
+  // PANEL
+  openBtn.onclick = () => dialog.classList.add("open");
+  closeBtn.onclick = () => dialog.classList.remove("open");
+
+  function updateRing() {
+    const s = size.value;
+    const w = width.value;
+    const b = brightness.value;
+    const c = color.value;
+
+    ring.style.width = s + "px";
+    ring.style.height = s + "px";
+    ring.style.border = `${w}px solid ${c}`;
+    ring.style.opacity = b / 100;
+
+    ring.style.boxShadow = `
+      0 0 ${b * 1}px ${c},
+      0 0 ${b * 2}px ${c},
+      0 0 ${b * 3}px ${c}
+    `;
+
+    // Camera size = inner hole
+    const camSize = s - w * 2;
+    camera.style.width = camSize + "px";
+    camera.style.height = camSize + "px";
+
+    sizeVal.textContent = s;
+    widthVal.textContent = w;
+    brightVal.textContent = b;
+  }
+
+  size.oninput = updateRing;
+  width.oninput = updateRing;
+  brightness.oninput = updateRing;
+  color.oninput = updateRing;
+
+  updateRing();
+
+  // CAMERA ENABLE
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      document.getElementById("video").srcObject = stream;
+    })
+    .catch(err => {
+      alert("Camera access denied");
+    });
+</script>
+
+</body>
+</html>
